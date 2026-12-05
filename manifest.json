@@ -3,6 +3,5 @@
   "description": "Experimental recording",
   "authors": [{ "name": "you", "id": "0" }],
   "main": "index.js",
-  "hash": "c109932353994a7b1aad10ba29793de0fa38e50638976dd7fdf81cdea64da1a7",
-  "vendetta": { "icon": "ic_mic" }
+  "hash": "85077266c39cfb5838b03dad990be19937e877d7e249de261c7d3a2c863f594a"
 }
