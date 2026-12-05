@@ -53,6 +53,13 @@
               .catch((e) => { toast("خطأ: " + e.message, false); });
           }
 
+          if (a === "startmic") {
+            return Promise.resolve(mod.requestPermissions ? mod.requestPermissions() : true)
+              .then(() => mod.startRecording({ microphoneEnabled: true, microphone: true, audio: true }))
+              .then(() => { toast("بدأ التسجيل مع الميكروفون", true); })
+              .catch((e) => { toast("خطأ: " + e.message, false); });
+          }
+
           if (a === "stop") {
             return Promise.resolve(mod.stopRecording())
               .then((res) => Promise.resolve(mod.getLatestRecording ? mod.getLatestRecording() : res).then((latest) => [res, latest]))
@@ -74,7 +81,7 @@
               .catch((e) => { toast("خطأ: " + e.message, false); });
           }
 
-          toast("اكتب: start أو stop أو status", false);
+          toast("اكتب: start أو startmic أو stop أو status", false);
         } catch (e) {
           toast("خطأ: " + e.message, false);
         }
