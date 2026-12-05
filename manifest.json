@@ -1,0 +1,8 @@
+{
+  "name": "Rec",
+  "description": "Experimental recording",
+  "authors": [{ "name": "you", "id": "0" }],
+  "main": "index.js",
+  "hash": "746e4dadc8b8e3369bfc6db3fa0a67d699fcb68e12bc11127bc4b50bf379bf18",
+  "vendetta": { "icon": "ic_mic" }
+}
