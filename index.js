@@ -15,44 +15,66 @@
   const findRec = () =>
     findByProps("startRecording", "stopRecording") || findByProps("startRecording");
 
+  const getUri = (rec) => {
+    if (!rec) return "";
+    if (typeof rec === "string") return rec;
+    return rec.uri || rec.path || rec.filePath || rec.url || rec.file || "";
+  };
+
   exports.onLoad = () => {
     unregister = registerCommand({
       name: "rec",
       displayName: "rec",
-      description: "Try to record: start, stop, info",
-      displayDescription: "Try to record: start, stop, info",
+      description: "Record: start, stop, status",
+      displayDescription: "Record: start, stop, status",
       applicationId: "-1",
       inputType: 1,
       type: 1,
       options: [
-        { name: "action", displayName: "action", description: "start / stop / info",
-          displayDescription: "start / stop / info", type: 3, required: true },
+        { name: "action", displayName: "action", description: "start / stop / status",
+          displayDescription: "start / stop / status", type: 3, required: true },
       ],
       execute: (args) => {
         try {
           const a = String((args.find(x => x.name === "action") || {}).value || "").trim().toLowerCase();
           const mod = findRec();
-          if (a === "info") {
-            if (!mod) return { content: "ما لقيت أداة تسجيل" };
-            return { content: "لقيت أداة، دوالها: " + Object.keys(mod).join(", ") };
-          }
           if (!mod) { toast("ما لقيت أداة تسجيل", false); return; }
+
+          if (a === "status") {
+            return Promise.resolve(mod.isRecording ? mod.isRecording() : false)
+              .then((r) => ({ content: "يسجل الحين: " + String(r) }))
+              .catch((e) => { toast("خطأ: " + e.message, false); });
+          }
+
           if (a === "start") {
-            return Promise.resolve(mod.startRecording())
+            return Promise.resolve(mod.requestPermissions ? mod.requestPermissions() : true)
+              .then(() => mod.startRecording())
               .then(() => { toast("بدأ التسجيل", true); })
               .catch((e) => { toast("خطأ: " + e.message, false); });
-          } else if (a === "stop") {
+          }
+
+          if (a === "stop") {
             return Promise.resolve(mod.stopRecording())
-              .then((res) => {
+              .then((res) => Promise.resolve(mod.getLatestRecording ? mod.getLatestRecording() : res).then((latest) => [res, latest]))
+              .then((pair) => {
+                const rec = pair[1] || pair[0];
+                const uri = getUri(rec);
                 let out = "";
-                try { out = typeof res === "string" ? res : JSON.stringify(res); } catch (_) {}
+                try { out = typeof rec === "string" ? rec : JSON.stringify(rec); } catch (_) {}
                 toast("وقف التسجيل", true);
-                if (out) return { content: "النتيجة: " + out };
+                if (uri) {
+                  try {
+                    const RN = vendetta.metro.common.ReactNative;
+                    const url = uri.indexOf("file://") === 0 ? uri : "file://" + uri;
+                    RN.Share.share({ url: url });
+                  } catch (_) {}
+                }
+                return { content: "النتيجة: " + out };
               })
               .catch((e) => { toast("خطأ: " + e.message, false); });
-          } else {
-            toast("اكتب: start أو stop أو info", false);
           }
+
+          toast("اكتب: start أو stop أو status", false);
         } catch (e) {
           toast("خطأ: " + e.message, false);
         }
