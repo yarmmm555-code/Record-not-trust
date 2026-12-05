@@ -18,7 +18,7 @@
   const getUri = (rec) => {
     if (!rec) return "";
     if (typeof rec === "string") return rec;
-    return rec.uri || rec.path || rec.filePath || rec.url || rec.file || "";
+    return rec.audioFilePath || rec.uri || rec.path || rec.filePath || rec.url || rec.file || "";
   };
 
   exports.onLoad = () => {
